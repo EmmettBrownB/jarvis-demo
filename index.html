@@ -147,6 +147,7 @@ function frame(ms){
   }
 
   // core blob (3 layers)
+  x.globalCompositeOperation='source-over';
   for(let l=0;l<3;l++){
     const r0=R*(.82+L*.55)*(1-l*.16),amp=.03+L*.2,ph=t*(1.2+l*.5)+l*2;
     x.beginPath();
@@ -158,13 +159,15 @@ function frame(ms){
     }
     x.closePath();
     g=x.createRadialGradient(cx,cy,0,cx,cy,r0*1.15);
-    g.addColorStop(0,'rgba(255,255,255,'+(.55-l*.12)+')');g.addColorStop(.35,rgba(col,.55));g.addColorStop(1,rgba(col,.05));
+    g.addColorStop(0,rgba(col,.75));g.addColorStop(.5,rgba(col,.4-l*.08));g.addColorStop(1,rgba(col,.04));
     x.fillStyle=g;x.fill();
     x.lineWidth=1.5;x.strokeStyle=rgba(col,.8-l*.2);x.stroke();
   }
-  g=x.createRadialGradient(cx,cy,0,cx,cy,R*.4*(1+L));
-  g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');
-  x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*.4*(1+L),0,6.2832);x.fill();
+  x.globalCompositeOperation='lighter';
+  const cr=R*.24*(1+L*.8);
+  g=x.createRadialGradient(cx,cy,0,cx,cy,cr);
+  g.addColorStop(0,'rgba(255,255,255,'+(.45+L*.35)+')');g.addColorStop(.5,rgba(col,.35));g.addColorStop(1,rgba(col,0));
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,cr,0,6.2832);x.fill();
 
   // HUD labels
   x.globalCompositeOperation='source-over';
