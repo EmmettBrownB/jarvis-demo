@@ -44,6 +44,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 <div class="bar">
   <div class="lines" aria-live="polite"><p id="heard"></p><p id="reply"></p></div>
   <div class="row"><button id="go">Увімкнути Джарвіса</button><button id="lg">Журнал</button></div>
+  <div class="row"><label for="vs" style="font-size:14px;opacity:.7;align-self:center">Голос</label><select id="vs" style="font:15px 'Exo 2',sans-serif;min-height:40px;max-width:70vw;background:rgba(5,6,11,.7);color:var(--ink);border:1px solid var(--c);border-radius:12px;padding:0 10px"></select></div>
   <p id="hint">Скажи: «Джарвіс, котра година?»</p>
   <div class="row" id="dots"></div>
 </div>
@@ -77,21 +78,29 @@ function beep(f){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain
 
 // ---------- voice out ----------
 let voice=null;
+const vsEl=document.getElementById('vs');
+let saved='';try{saved=localStorage.getItem('jv-voice')||''}catch(e){}
 function pickVoice(){
   if(!window.speechSynthesis)return;
-  const vs=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('uk'));
-  voice=vs.find(v=>/natural|online|google|ostap|polina/i.test(v.name))||vs[0]||null;
+  const all=speechSynthesis.getVoices();
+  const uk=all.filter(v=>v.lang.toLowerCase().startsWith('uk'));
+  voice=all.find(v=>v.name==saved)||uk.find(v=>/natural|online|google|ostap|polina/i.test(v.name))||uk[0]||null;
+  const list=uk.concat(all.filter(v=>!uk.includes(v)));
+  vsEl.innerHTML=list.length?list.map(v=>'<option'+(voice&&v.name==voice.name?' selected':'')+'></option>').join(''):'<option>Голосів немає</option>';
+  [...vsEl.options].forEach((o,i)=>{if(list[i])o.textContent=list[i].name.replace(/^Microsoft /,'').replace(/ Online \(Natural\)/,'')+' · '+list[i].lang});
+  vsEl._list=list;
 }
+vsEl.addEventListener('change',()=>{const v=vsEl._list&&vsEl._list[vsEl.selectedIndex];if(!v)return;voice=v;saved=v.name;try{localStorage.setItem('jv-voice',v.name)}catch(e){}if(on)speak('Тепер я говорю цим голосом.')});
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 let endTimer=0;
 function speak(t){
   replyEl.textContent=t;speaking=true;setState('speaking');
   try{rec&&rec.abort()}catch(e){}
-  const done=()=>{if(!speaking)return;speaking=false;clearTimeout(endTimer);setState(on?'idle':'off');startRec()};
+  const done=()=>{if(!speaking)return;speaking=false;clearTimeout(endTimer);if(on){setState('listening');listenUntil=performance.now()+6000}else setState('off');startRec()};
   clearTimeout(endTimer);endTimer=setTimeout(done,Math.min(20000,1800+t.length*95));
   if(!window.speechSynthesis)return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);if(!voice)pickVoice();u.lang='uk-UA';if(voice)u.voice=voice;log('голос: '+(voice?voice.name+' ('+voice.lang+')':'немає укр., усього '+speechSynthesis.getVoices().length));u.rate=1.02;u.pitch=.9;
+  const u=new SpeechSynthesisUtterance(t);if(!voice)pickVoice();u.lang='uk-UA';if(voice)u.voice=voice;log('голос: '+(voice?voice.name+' ('+voice.lang+')':'немає укр., усього '+speechSynthesis.getVoices().length));u.rate=1;u.pitch=1;
   u.onboundary=()=>{bump=1};u.onend=done;u.onerror=done;
   speechSynthesis.speak(u);
 }
