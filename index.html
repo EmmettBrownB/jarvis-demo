@@ -50,7 +50,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 <script>
 {
 const NAME='Богдане';
-const WAKE=/(дж|ж|ч|д|з)?[аеє]рв[іиеєї][сзш]\S*|jarvis|jervis|джервіс/;
+const WAKE=/(дж|ж|ч|д|з)?[аеє]рв[іиеєї][сзш][а-яіїєґ]*|jarvis|jervis|(^|[\s,.!?«])(дж|ж|ч)[аеєо][а-яіїєґ']{1,4}[сзш](?=[\s,.!?»]|$)/;
 const C=[['рожевий','#ff2bd6',/рожев|неон|малинов/],['блакитний','#22e4ff',/блакит|син|голуб/],['фіолетовий','#9b5cff',/фіолет|бузков/],['зелений','#3dff8a',/зелен|лайм/],['бурштиновий','#ffb020',/жовт|бурштин|помаранч|оранж/]];
 const STATES={off:'Вимкнено',idle:'Чекаю на «Джарвіс»',listening:'Слухаю…',speaking:'Говорю',noSR:'Розпізнавання мови не підтримується'};
 
@@ -91,7 +91,7 @@ function speak(t){
   clearTimeout(endTimer);endTimer=setTimeout(done,Math.min(20000,1800+t.length*95));
   if(!window.speechSynthesis)return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang='uk-UA';if(voice)u.voice=voice;u.rate=1.02;u.pitch=.9;
+  const u=new SpeechSynthesisUtterance(t);if(!voice)pickVoice();u.lang='uk-UA';if(voice)u.voice=voice;log('голос: '+(voice?voice.name+' ('+voice.lang+')':'немає укр., усього '+speechSynthesis.getVoices().length));u.rate=1.02;u.pitch=.9;
   u.onboundary=()=>{bump=1};u.onend=done;u.onerror=done;
   speechSynthesis.speak(u);
 }
